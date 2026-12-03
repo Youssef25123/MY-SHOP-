@@ -1699,8 +1699,9 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js';
 import {
   getDatabase, ref, query, orderByChild, limitToLast,
-  endBefore, startAt, endAt, equalTo, get, set, push,
-  update, onValue, runTransaction, serverTimestamp,
+  endBefore, startAt, endAt, equalTo, get as firebaseGet,
+  set as firebaseSet, push, update as firebaseUpdate, onValue,
+  runTransaction as firebaseRunTransaction, serverTimestamp,
   orderByKey, limitToFirst
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js';
 
@@ -1710,6 +1711,18 @@ import {
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getDatabase(app);
+let loaderDepth = 0;
+
+// Keep the shared transition visible for the full duration of each database request.
+async function trackedDatabaseRequest(request) {
+  showLoader();
+  try { return await request(); }
+  finally { hideLoader(); }
+}
+const get = (...args) => trackedDatabaseRequest(() => firebaseGet(...args));
+const set = (...args) => trackedDatabaseRequest(() => firebaseSet(...args));
+const update = (...args) => trackedDatabaseRequest(() => firebaseUpdate(...args));
+const runTransaction = (...args) => trackedDatabaseRequest(() => firebaseRunTransaction(...args));
 
 /* ========================================================
    i18n
@@ -1894,7 +1907,6 @@ function setText(el, val) {
 /* ========================================================
    TOAST & GLOBAL LOADER
    ======================================================== */
-let loaderDepth = 0;
 function showLoader() {
   loaderDepth++;
   document.getElementById('global-loader').classList.add('show');
@@ -3102,7 +3114,7 @@ document.getElementById('signup-form').addEventListener('submit', async e => {
     setText(errEl, 'Please enter your first and last name.');
     errEl.classList.remove('hidden'); return;
   }
-  if (!email) {
+  if (!document.getElementById('su-email').checkValidity()) {
     setText(errEl, 'Please enter a valid email address.');
     errEl.classList.remove('hidden'); return;
   }
@@ -3687,22 +3699,21 @@ document.getElementById('complaint-submit-btn').addEventListener('click', async 
   const subject  = document.getElementById('complaint-subject').value.trim();
   const body     = document.getElementById('complaint-body').value.trim();
   const orderRef = document.getElementById('complaint-order-ref').value.trim();
+  const phone    = (userData.phone || '').trim();
   const statusEl = document.getElementById('complaint-status');
   if (!subject || !body) { toast('Please fill in subject and message.', 'error'); return; }
+  if (!phone) { toast('Please save your phone number in Account first.', 'error'); navigate('account'); return; }
   const btn = document.getElementById('complaint-submit-btn');
   btn.classList.add('btn-loading'); btn.disabled = true;
   showLoader();
   try {
     const id = push(ref(db, 'complaints')).key;
     await set(ref(db, `complaints/${id}`), {
-      id,
-      uid: currentUser.uid,
       name: (userData.name || currentUser.displayName || 'Customer').trim(),
-      phone: (userData.phone || '').trim(),
+      phone,
       code: orderRef,
       msg: `${subject}: ${body}`.slice(0, 1000),
-      at: Date.now(),
-      status: 'open'
+      at: Date.now()
     });
     statusEl.className = 'auth-success mt-2';
     setText(statusEl, t('complaint_submitted'));
