@@ -1,4 +1,4 @@
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
@@ -926,7 +926,16 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
-  firebase.initializeApp({ apiKey:"YOUR_API_KEY", authDomain:"YOUR_PROJECT.firebaseapp.com", databaseURL:"https://YOUR_PROJECT-default-rtdb.firebaseio.com", projectId:"YOUR_PROJECT_ID", appId:"YOUR_APP_ID" });
+  firebase.initializeApp({
+    apiKey: "AIzaSyBtRCjNPB5y9iuSW2FmyirL_ufxJ8DXfkM",
+    authDomain: "e-com-28d65.firebaseapp.com",
+    databaseURL: "https://e-com-28d65-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "e-com-28d65",
+    storageBucket: "e-com-28d65.firebasestorage.app",
+    messagingSenderId: "742284366006",
+    appId: "1:742284366006:web:7542880d63016211095617",
+    measurementId: "G-23T7XWE6RE"
+  });
   const db=firebase.database();
   window.STORE={locked:false,lockMsg:'',name:'My Shop'};   // use STORE.locked before placing an order
   db.ref('settings').on('value',s=>{
