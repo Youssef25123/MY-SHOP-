@@ -817,6 +817,12 @@
       .order-detail-box { border-radius: 20px; }
     }
   </style>
+<style>
+.box{max-width:560px;margin:0 auto;padding:1.4rem 1rem 6rem}.box h2{margin-bottom:.8rem}
+.box input,.box textarea{width:100%;padding:.75rem;border:1px solid var(--border);border-radius:10px;margin:.3rem 0;font:inherit;background:#fff}
+.ocard{border:1px solid var(--border);background:#fff;border-radius:12px;padding:.8rem;margin:.5rem 0}.small{font-size:.85rem;opacity:.8;margin:.4rem 0}
+.st-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b1b1a;color:#fff;padding:.6rem 1rem;border-radius:999px;font-size:.85rem;z-index:999}
+</style>
 </head>
 <body>
   <!-- Site Header -->
@@ -869,41 +875,27 @@
 
       <!-- Products Grid -->
       <section class="products-section">
-        <div class="products-grid">
-          <!-- Placeholder product card -->
-          <div class="product-card featured">
-            <div class="pc-img">
-              <img src="https://via.placeholder.com/600x800" alt="Product Image" />
-            </div>
-            <div class="pc-body">
-              <h3 class="pc-name">Premium Cozy Sweater</h3>
-              <p class="pc-price">$89.00</p>
-              <div class="pc-add">
-                <button class="btn btn-secondary btn-sm">Add to Cart</button>
-              </div>
-            </div>
-          </div>
-          <!-- Additional placeholder products -->
-          <div class="product-card">
-              <div class="pc-img">
-                <img src="https://via.placeholder.com/300" alt="Product Image" />
-              </div>
-              <div class="pc-body">
-                <h3 class="pc-name">Classic Beanie</h3>
-                <p class="pc-price">$25.00</p>
-                <div class="pc-add">
-                  <button class="btn btn-secondary btn-sm">Add to Cart</button>
-                </div>
-              </div>
-          </div>
-        </div>
+        <div class="products-grid" id="products-grid"></div>
       </section>
     </div>
 
     <!-- Other views (hidden by default) -->
-    <div id="view-orders" class="view">Orders view content</div>
-    <div id="view-cart" class="view">Cart view content</div>
-    <div id="view-auth" class="view">Auth view content</div>
+    <div id="view-orders" class="view"><div class="box"><h2>My orders</h2><div id="my-orders"></div>
+      <h3 style="margin-top:1.5rem">Track an order</h3><input id="tr-code" placeholder="ORD-XXXXXXXXXX"><button class="btn btn-primary btn-sm" id="tr-btn">Track</button><div id="tr-out"></div></div></div>
+    <div id="view-cart" class="view"><div class="box"><h2>Cart</h2><div id="cart-items"></div>
+      <div style="display:flex;gap:.5rem"><input id="dc-input" placeholder="Discount code"><button class="btn btn-secondary btn-sm" id="dc-apply">Apply</button></div><div id="dc-msg" class="small"></div>
+      <div id="cart-totals"></div>
+      <div id="co-guest" class="small">Please <a href="#" data-view="auth">log in</a> to place your order.</div>
+      <input id="co-name" placeholder="Full name"><input id="co-phone" placeholder="Phone" inputmode="tel">
+      <input id="co-city" placeholder="City"><input id="co-area" placeholder="Area">
+      <input id="co-street" placeholder="Street"><input id="co-bname" placeholder="Building name (optional)">
+      <input id="co-bno" placeholder="Building no."><input id="co-floor" placeholder="Floor"><input id="co-apt" placeholder="Apartment">
+      <textarea id="co-notes" placeholder="Notes (optional)" rows="2"></textarea>
+      <button class="btn btn-primary" id="co-btn" style="width:100%;margin-top:.5rem">Place order · cash on delivery</button><div id="co-msg" class="small"></div></div></div>
+    <div id="view-auth" class="view"><div class="box"><h2>Login</h2><p class="small">We email you a 6-digit code — no password needed.</p>
+      <input id="au-email" type="email" placeholder="you@example.com"><button class="btn btn-primary btn-sm" id="au-send">Send code</button>
+      <div id="au-step2" style="display:none"><input id="au-code" placeholder="6-digit code" inputmode="numeric" maxlength="6"><button class="btn btn-primary btn-sm" id="au-verify">Verify &amp; login</button></div>
+      <div id="au-msg" class="small"></div></div></div>
   </main>
 
   <!-- Bottom Navigation -->
@@ -924,35 +916,134 @@
   </nav>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script>
-  firebase.initializeApp({
-    apiKey: "AIzaSyBtRCjNPB5y9iuSW2FmyirL_ufxJ8DXfkM",
-    authDomain: "e-com-28d65.firebaseapp.com",
-    databaseURL: "https://e-com-28d65-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "e-com-28d65",
-    storageBucket: "e-com-28d65.firebasestorage.app",
-    messagingSenderId: "742284366006",
-    appId: "1:742284366006:web:7542880d63016211095617",
-    measurementId: "G-23T7XWE6RE"
-  });
-  const db=firebase.database();
-  window.STORE={locked:false,lockMsg:'',name:'My Shop'};   // use STORE.locked before placing an order
-  db.ref('settings').on('value',s=>{
-    const v=s.val()||{};
-    STORE.name=v.shopName||'My Shop'; STORE.locked=v.ordersLocked===true; STORE.lockMsg=v.lockMsg||'The store is not accepting orders right now.';
-    document.title=STORE.name;
-    document.querySelectorAll('[data-shop-name]').forEach(e=>e.textContent=STORE.name);
-    let b=document.getElementById('lock-banner');
-    if(!b){b=document.createElement('div');b.id='lock-banner';b.style.cssText='background:#fff3cd;padding:.7rem;text-align:center;font-size:.9rem';document.body.prepend(b)}
-    b.style.display=STORE.locked?'block':'none'; b.textContent='🔒 '+STORE.lockMsg;
-  });
-  const views=document.querySelectorAll('.view');
-  document.querySelectorAll('[data-view]').forEach(l=>l.addEventListener('click',e=>{
-    e.preventDefault();const v=l.dataset.view;if(!v)return;
-    views.forEach(x=>x.classList.remove('active'));document.getElementById('view-'+v).classList.add('active');
-    document.querySelectorAll('[data-view]').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
-  }));
-  </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ⚠️ Paste your Apps Script Web App URL (Deploy → Manage deployments → Web app URL)
+const OTP_URL='https://script.google.com/macros/s/AKfycbxpZaslKTI0wOeYcxGMq1wnekZkH0d0YUSjSkf6Tab8CkdYBEDnNPtFmr6P0HCK09k/exec';
+firebase.initializeApp({
+  apiKey: "AIzaSyBtRCjNPB5y9iuSW2FmyirL_ufxJ8DXfkM",
+  authDomain: "e-com-28d65.firebaseapp.com",
+  databaseURL: "https://e-com-28d65-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "e-com-28d65",
+  storageBucket: "e-com-28d65.firebasestorage.app",
+  messagingSenderId: "742284366006",
+  appId: "1:742284366006:web:7542880d63016211095617",
+  measurementId: "G-23T7XWE6RE"
+});
+const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(+n||0).toFixed(2);
+const STORE={locked:false,lockMsg:'',name:'My Shop'};
+let prods={},cart=[],disc=null,otpEmail='',my=null;
+try{cart=JSON.parse(localStorage.getItem('cart')||'[]')}catch(e){}
+const saveCart=()=>{try{localStorage.setItem('cart',JSON.stringify(cart))}catch(e){}};
+function toast(m){const t=document.createElement('div');t.className='st-toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+
+// ---- navigation ----
+function show(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
+  document.querySelectorAll('.nav-link,.bottom-nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-view]:not(#header-login-btn)').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();show(l.dataset.view)}));
+$('header-login-btn').addEventListener('click',e=>{e.preventDefault();auth.currentUser?auth.signOut():show('auth')});
+
+// ---- settings: shop name + store lock ----
+db.ref('settings').on('value',s=>{
+  const v=s.val()||{};
+  STORE.name=v.shopName||'My Shop';STORE.locked=v.ordersLocked===true;STORE.lockMsg=v.lockMsg||'The store is not accepting orders right now.';
+  document.title=STORE.name;document.querySelectorAll('[data-shop-name]').forEach(e=>e.textContent=STORE.name);
+  let b=$('lock-banner');if(!b){b=document.createElement('div');b.id='lock-banner';b.style.cssText='background:#fff3cd;padding:.7rem;text-align:center;font-size:.9rem';document.body.prepend(b)}
+  b.style.display=STORE.locked?'block':'none';b.textContent='🔒 '+STORE.lockMsg;
+  $('co-btn').disabled=STORE.locked;
+});
+
+// ---- products ----
+db.ref('products').on('value',s=>{prods={};s.forEach(c=>{prods[c.key]={id:c.key,...c.val()}});renderProds();renderCart()},
+  e=>{$('products-grid').innerHTML='<p style="padding:1rem">Could not load products: '+esc(e.message)+'</p>'});
+function renderProds(){
+  const q=$('search-input').value.trim().toLowerCase();
+  const l=Object.values(prods).filter(p=>!q||String(p.name).toLowerCase().includes(q)).sort((a,b)=>(b.at||0)-(a.at||0));
+  $('products-grid').innerHTML=l.map(p=>{const out=p.soldOut||p.stock<=0;
+    return `<div class="product-card"><div class="pc-img"><img src="${esc(p.img||'')}" alt="${esc(p.name)}" loading="lazy"></div><div class="pc-body"><h3 class="pc-name">${esc(p.name)}</h3><p class="pc-price">${money(p.price)} EGP</p><div class="pc-add"><button class="btn btn-secondary btn-sm" data-add="${esc(p.id)}" ${out?'disabled':''}>${out?'Sold out':'Add to Cart'}</button></div></div></div>`}).join('')||'<p style="padding:1rem">No products yet.</p>';
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
+}
+$('search-input').oninput=renderProds;
+
+// ---- cart ----
+function add(id){const p=prods[id];if(!p)return;const max=Math.min(20,p.stock>0?p.stock:20),it=cart.find(x=>x.pid===id);
+  if(it){if(it.qty<max)it.qty++}else cart.push({pid:id,qty:1});saveCart();renderCart();toast('Added to cart')}
+const lines=()=>cart.filter(c=>prods[c.pid]).map(c=>({...c,p:prods[c.pid]}));
+function totals(){const sub=lines().reduce((s,l)=>s+l.p.price*l.qty,0),d=disc?Math.round(sub*disc.percent)/100:0;return{sub,d,total:Math.max(0,Math.round((sub-d)*100)/100)}}
+function renderCart(){
+  const L=lines(),T=totals(),n=L.reduce((s,l)=>s+l.qty,0),bd=document.querySelector('#bottom-nav .badge');
+  if(bd){bd.textContent=n;bd.classList.toggle('hidden',!n)}
+  $('cart-items').innerHTML=L.map(l=>`<div class="ocard" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(l.p.name)}<br><small>${money(l.p.price)} EGP</small></span><span><button data-m="${esc(l.pid)}">−</button> ${l.qty} <button data-p="${esc(l.pid)}">+</button> <button data-x="${esc(l.pid)}">✕</button></span></div>`).join('')||'<p>Your cart is empty.</p>';
+  $('cart-totals').innerHTML=L.length?`<p>Subtotal: ${money(T.sub)} EGP</p>${disc?`<p>Discount (${esc(disc.code)}): −${money(T.d)} EGP</p>`:''}<p><b>Total: ${money(T.total)} EGP</b></p>`:'';
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=cart.find(x=>x.pid===b.dataset.m);if(i&&--i.qty<1)cart=cart.filter(x=>x!==i);saveCart();renderCart()});
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>add(b.dataset.p));
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.pid!==b.dataset.x);saveCart();renderCart()});
+}
+$('dc-apply').onclick=async()=>{
+  const code=$('dc-input').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');if(!code)return;
+  try{const v=(await db.ref('discounts/'+code).once('value')).val();if(!v||v.expiresAt<=Date.now())throw new Error('Invalid or expired code');
+    disc={code,percent:v.percent};$('dc-msg').textContent='✅ '+v.percent+'% off'}catch(e){disc=null;$('dc-msg').textContent=e.message}
+  renderCart();
+};
+
+// ---- checkout ----
+const rc=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return[...crypto.getRandomValues(new Uint8Array(n))].map(x=>a[x%a.length]).join('')};
+$('co-btn').onclick=async()=>{
+  const m=$('co-msg');m.textContent='';
+  if(STORE.locked)return m.textContent='🔒 '+STORE.lockMsg;
+  const u=auth.currentUser;if(!u){show('auth');return}
+  const L=lines();if(!L.length)return m.textContent='Your cart is empty.';
+  const g=id=>$(id).value.trim(),name=g('co-name'),phone=g('co-phone');
+  if(!name||!phone||!g('co-city')||!g('co-street')||!g('co-bno'))return m.textContent='Please fill name, phone, city, street and building no.';
+  const T=totals(),code='ORD-'+rc(10),at=Date.now(),pk=phone.replace(/\D/g,'').slice(-10);
+  const items=L.map(l=>({name:l.p.name,price:l.p.price,qty:l.qty,pid:l.pid}));
+  const order={code,name,phone,email:u.email||'',addr:{city:g('co-city'),area:g('co-area'),street:g('co-street'),bName:g('co-bname'),bNo:g('co-bno'),floor:g('co-floor'),apt:g('co-apt'),notes:g('co-notes')},pay:'cod',items,total:T.total,status:'placed',at,uid:u.uid};
+  $('co-btn').disabled=true;
+  try{
+    if(disc){if(pk.length===10&&(await db.ref('discountUses/'+disc.code+'/'+pk).once('value')).exists())throw new Error('This code was already used with this phone number.');
+      order.discount={code:disc.code,percent:disc.percent,amount:T.d}}
+    await db.ref('orders/'+code).set(order);
+    await db.ref('tracking/'+code).set({code,status:'placed',total:T.total,at,items:items.map(({name,price,qty})=>({name,price,qty})),...(order.discount?{discount:order.discount}:{})});
+    await db.ref('myOrders/'+u.uid+'/'+code).set({at,total:T.total,status:'placed'});
+    if(order.discount&&pk.length===10)db.ref('discountUses/'+disc.code+'/'+pk).set({at}).catch(()=>{});
+    L.forEach(l=>db.ref('products/'+l.pid+'/stock').transaction(v=>(typeof v==='number'&&v>=l.qty)?v-l.qty:undefined).catch(()=>{}));
+    cart=[];disc=null;saveCart();renderCart();m.innerHTML='✅ Order placed! Your order code: <b>'+code+'</b>';
+  }catch(e){m.textContent=/permission/i.test(e.message)?(STORE.locked?'🔒 '+STORE.lockMsg:'Could not place the order. Please log in again and retry.'):e.message}
+  $('co-btn').disabled=STORE.locked;
+};
+
+// ---- email OTP login (Apps Script) ----
+async function otp(action,body){
+  if(OTP_URL.startsWith('PASTE'))throw new Error('OTP_URL is not set in index.html');
+  return (await fetch(OTP_URL,{method:'POST',body:JSON.stringify({action,...body})})).json();
+}
+$('au-send').onclick=async()=>{const m=$('au-msg'),email=$('au-email').value.trim().toLowerCase();m.textContent='Sending…';
+  try{const r=await otp('loginSend',{email});if(!r.ok)throw new Error(r.detail||r.error);otpEmail=email;$('au-step2').style.display='block';m.textContent='Code sent — check your email.'}catch(e){m.textContent=e.message}};
+$('au-verify').onclick=async()=>{const m=$('au-msg');m.textContent='Checking…';
+  try{const r=await otp('loginVerify',{email:otpEmail,code:$('au-code').value.trim()});if(!r.ok)throw new Error(r.detail||r.error);
+    await auth.signInWithCustomToken(r.token);m.textContent='';$('au-step2').style.display='none';show('shop')}catch(e){m.textContent=e.message}};
+
+// ---- my orders + tracking ----
+auth.onAuthStateChanged(u=>{
+  $('header-login-btn').textContent=u?'Logout':'Login';$('co-guest').style.display=u?'none':'block';
+  if(my){my.off();my=null}
+  if(!u){$('my-orders').innerHTML='<p>Log in to see your orders.</p>';return}
+  my=db.ref('myOrders/'+u.uid).orderByChild('at').limitToLast(30);
+  my.on('value',s=>{const a=[];s.forEach(c=>{a.unshift({code:c.key,...c.val()})});
+    $('my-orders').innerHTML=a.map(o=>`<div class="ocard"><b>${esc(o.code)}</b> · ${esc(o.status)} · ${money(o.total)} EGP · ${new Date(o.at).toLocaleDateString()}</div>`).join('')||'<p>No orders yet.</p>'});
+});
+$('tr-btn').onclick=async()=>{
+  const code=$('tr-code').value.trim().toUpperCase();
+  const v=code?(await db.ref('tracking/'+code).once('value').catch(()=>null)):null,t=v&&v.val();
+  $('tr-out').innerHTML=t?`<div class="ocard"><b>${esc(code)}</b> — ${esc(t.status)} · ${money(t.total)} EGP</div>`:'Order not found.';
+};
+renderCart();
+</script>
 </body>
 </html>
