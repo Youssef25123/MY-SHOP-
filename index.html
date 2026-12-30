@@ -3562,8 +3562,11 @@ async function loadLoyalty() {
     visual.classList.remove('hidden');
     // Stamps grid
     const stampsContainer = document.getElementById('stamps-container');
-    const cols = Math.min(stampsPerCard, 10);
-    stampsContainer.style.gridTemplateColumns = `repeat(${cols}, 40px)`;
+    const cols = Math.min(stampsPerCard, 5);
+    stampsContainer.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    stampsContainer.style.maxWidth = '280px';
+    stampsContainer.style.margin = '0 auto 1.2rem';
+    stampsContainer.style.justifyItems = 'center';
     stampsContainer.innerHTML = '';
     for (let i = 0; i < stampsPerCard; i++) {
       const stamp = document.createElement('div');
@@ -3631,7 +3634,8 @@ async function loadLoyaltyBanner() {
       s.textContent = i < (card.stamps || 0) ? '★' : '○';
       stampsEl.appendChild(s);
     }
-    infoEl.innerHTML = `<strong>${card.stamps || 0}/${stampsPerCard}</strong> stamps`;
+    setText(infoEl, (card.stamps || 0) + '/' + stampsPerCard + ' stamps');
+    infoEl.prepend((() => { const b = document.createElement('strong'); b.textContent = (card.stamps || 0) + '/' + stampsPerCard; return b; })());
     banner.classList.remove('hidden');
   } catch(e) {}
 }
